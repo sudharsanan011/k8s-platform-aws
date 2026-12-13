@@ -1,9 +1,40 @@
 # k8s-platform-aws
 
-Production-style Kubernetes platform on AWS (EKS), built with Terraform, GitHub Actions, and ArgoCD.
+A production-style Kubernetes platform on AWS (EKS), built with Terraform, GitHub Actions and ArgoCD, and treated like a real customer deployment: least privilege, reproducible, observable and cost-aware.
 
-Status: Phase 1, infrastructure foundation (in progress).
+## Status
+
+| Phase | Scope | State |
+| --- | --- | --- |
+| 1 | Terraform foundation: remote state, keyless CI auth, budgets, VPC, EKS | Planned and validated; not yet applied |
+| 2 | App, multi-stage Dockerfiles, probes (on kind) | Next |
+| 3 | CI: build, test, Trivy, SBOM, ECR | Planned |
+| 4 | ArgoCD app-of-apps | Planned |
+| 5 | Observability: Prometheus, Grafana, Loki, SLOs | Planned |
+| 6-9 | Scaling, security, chaos and post-mortems, docs | Planned |
+
+Phase 1 counts: the VPC stack plans 19 resources and the full dev stack plans 56. The EKS module is untested against a real apply until first use.
 
 ## Layout
-- `infra/bootstrap`: Terraform state bucket, GitHub OIDC role, budget alerts
+
+- `infra/bootstrap`: state bucket (S3, native locking), GitHub OIDC role, budget alerts
+- `infra/modules/vpc`: multi-AZ VPC, public and private subnets, NAT, S3 endpoint
+- `infra/modules/eks`: thin wrapper over terraform-aws-modules/eks with secure defaults
+- `infra/envs/dev`: the single environment (see ADR-0002)
 - `docs/adr`: architecture decision records
+
+## Decisions
+
+- [ADR-0001: Terraform state and bootstrap](docs/adr/0001-state-and-bootstrap.md)
+- [ADR-0002: Single environment by design](docs/adr/0002-single-environment.md)
+
+## Cost control
+
+Everything runs on a fixed credit budget. Build on kind first, use AWS in short sessions, and destroy after each one.
+
+1. `make up` (apply)
+2. Work on one thing
+3. `make down`, then `make leftovers` and confirm every list is empty
+4. Stop the workstation instance
+
+Budget alerts exclude credits, so they track gross usage.
