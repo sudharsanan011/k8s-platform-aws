@@ -6,14 +6,19 @@ A production-style Kubernetes platform on AWS (EKS), built with Terraform, GitHu
 
 | Phase | Scope | State |
 | --- | --- | --- |
-| 1 | Terraform foundation: remote state, keyless CI auth, budgets, VPC, EKS | Planned and validated; not yet applied |
+| 1 | Terraform foundation: remote state, keyless CI auth, budgets, VPC, EKS | Applied and destroyed cleanly (see results below) |
 | 2 | App, multi-stage Dockerfiles, probes (on kind) | Next |
 | 3 | CI: build, test, Trivy, SBOM, ECR | Planned |
 | 4 | ArgoCD app-of-apps | Planned |
 | 5 | Observability: Prometheus, Grafana, Loki, SLOs | Planned |
 | 6-9 | Scaling, security, chaos and post-mortems, docs | Planned |
 
-Phase 1 counts: the VPC stack plans 19 resources and the full dev stack plans 56. The EKS module is untested against a real apply until first use.
+## Phase 1 results (measured)
+
+- Full dev stack: 56 resources (19 VPC, 37 EKS)
+- `make up`: 12m44s. `make down`: 11m14s. `make leftovers` empty afterwards.
+- Verified on the live cluster: 2 nodes Ready, system add-ons Running, and a pod in a private subnet reaching the internet through the NAT gateway.
+- Configured but not yet verified live: API allow-list, secrets encryption, IRSA (checked on the next apply).
 
 ## Layout
 
