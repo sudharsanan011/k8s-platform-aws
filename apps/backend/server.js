@@ -12,6 +12,9 @@ const pool = new Pool({
   database: process.env.DB_NAME || "app",
 });
 
+// An idle client can lose its connection when the DB restarts; without a handler Node exits.
+pool.on("error", (err) => console.error("idle db client error:", err.message));
+
 // Liveness: the process is up. Never checks dependencies.
 app.get("/healthz", (_req, res) => res.send("ok"));
 
