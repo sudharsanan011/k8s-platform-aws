@@ -9,7 +9,7 @@ FROM node:22-alpine
 ENV NODE_ENV=production
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
-COPY package.json server.js ./
-USER node
+COPY package.json server.js app.js ./
+USER 1000:1000
 EXPOSE 3000
 CMD ["node", "server.js"]
